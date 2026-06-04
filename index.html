@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F1 Fan Sentiment Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root {
+  --red: #e8002d;
+  --green: #00c853;
+  --yellow: #ffb300;
+  --gold: #f5c842;
+  --bg: #0d0d0d;
+  --surface: #141414;
+  --surface-2: #1a1a1a;
+  --surface-3: #222222;
+  --border: rgba(255,255,255,0.08);
+  --text: #f0f0f0;
+  --text-muted: #888;
+  --text-faint: #444;
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-body: 'Barlow', sans-serif;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;
+  --space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.6;min-height:100dvh;}
+
+header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(13,13,13,0.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:var(--space-4) var(--space-8);
+  display:flex;align-items:center;
+}
+.logo{display:flex;align-items:center;gap:var(--space-3);font-family:var(--font-display);font-weight:800;font-size:1.25rem;letter-spacing:0.04em;text-transform:uppercase;}
+
+.hero{
+  padding:var(--space-12) var(--space-8) var(--space-8);
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(232,0,45,0.04) 0%,transparent 100%);
+}
+.hero h1{font-family:var(--font-display);font-weight:800;font-size:clamp(2rem,5vw,3.5rem);letter-spacing:0.02em;text-transform:uppercase;line-height:1.05;margin-bottom:var(--space-3);}
+.hero h1 span{color:var(--red);}
+.hero p{color:var(--text-muted);font-size:0.95rem;max-width:60ch;}
+
+.filter-bar{
+  padding:var(--space-6) var(--space-8);
+  display:flex;align-items:center;
+  border-bottom:1px solid var(--border);
+}
+.filter-label{color:var(--text-muted);font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;margin-right:var(--space-2);}
+.filter-btn{
+  padding:var(--space-2) var(--space-4);
+  background:var(--surface-2);border:1px solid var(--border);
+  color:var(--text-muted);border-radius:var(--radius-sm);
+  font-family:var(--font-body);font-size:0.85rem;font-weight:600;
+  cursor:pointer;transition:all 160ms ease;
+  text-transform:uppercase;letter-spacing:0.06em;
+}
+.filter-btn:hover{border-color:var(--red);color:var(--text);}
+.filter-btn.active{background:var(--red);border-color:var(--red);color:#fff;}
+
+main{padding:var(--space-8);max-width:1400px;margin:0 auto;}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--space-4);margin-bottom:var(--space-8);}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-6);}
+.kpi-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--text-muted);margin-bottom:var(--space-2);}
+.kpi-value{font-family:var(--font-display);font-size:2rem;font-weight:800;line-height:1;}
+.kpi-value.positive{color:var(--green);}
+.kpi-value.neutral{color:var(--yellow);}
+.kpi-value.negative{color:var(--red);}
+.kpi-value.accent{color:var(--gold);}
+.kpi-sub{font-size:0.75rem;color:var(--text-muted);margin-top:var(--space-1);}
+
+.section-title{
+  font-family:var(--font-display);font-weight:700;
+  font-size:1.1rem;text-transform:uppercase;letter-spacing:0.08em;
+  color:var(--text-muted);margin-bottom:var(--space-6);
+  padding-bottom:var(--space-3);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:var(--space-3);
+}
+.section-title::before{content:'';display:block;width:3px;height:16px;background:var(--red);border-radius:2px;}
+
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-6);margin-bottom:var(--space-8);}
+
+.driver-table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:0.875rem;}
+thead th{text-align:left;padding:var(--space-3) var(--space-4);font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);border-bottom:1px solid var(--border);}
+tbody tr{border-bottom:1px solid rgba(255,255,255,0.04);transition:background 120ms ease;}
+tbody tr:hover{background:var(--surface-2);}
+tbody td{padding:var(--space-3) var(--space-4);color:var(--text);}
+.driver-name{font-weight:600;}
+.sentiment-bar-wrap{display:flex;align-items:center;gap:var(--space-2);min-width:140px;}
+.sentiment-bar{height:6px;border-radius:3px;flex:1;background:var(--surface-3);overflow:hidden;display:flex;}
+.bar-pos{background:var(--green);height:100%;}
+.bar-neu{background:var(--yellow);height:100%;}
+.bar-neg{background:var(--red);height:100%;}
+.score-pill{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:20px;font-size:0.75rem;font-weight:700;font-family:var(--font-display);}
+.score-pill.pos{background:rgba(0,200,83,0.15);color:var(--green);}
+.score-pill.neg{background:rgba(232,0,45,0.15);color:var(--red);}
+.score-pill.neu{background:rgba(255,179,0,0.15);color:var(--yellow);}
+
+@media(max-width:600px){
+  header{padding:var(--space-4);}
+  .hero{padding:var(--space-8) var(--space-4);}
+  .filter-bar{padding:var(--space-4);flex-wrap:wrap;}
+  main{padding:var(--space-4);}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div>F1 Sentiment Tracker</div>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Fan Sentiment<br><span>Race Analysis</span></h1>
+  <p>Sentiment analysis of YouTube comments across the 2025 Canadian and Miami Grand Prix weekends. Data collected via the YouTube Data API and analysed using VADER NLP.</p>
+</div>
+
+<div class="filter-bar">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-btn active" onclick="setFilter('all')">All Races</button>
+  <button class="filter-btn" onclick="setFilter('Canada')">🇨🇦 Canada GP</button>
+  <button class="filter-btn" onclick="setFilter('Miami')">🇺🇸 Miami GP</button>
+</div>
+
+<main>
+  <div class="kpi-grid" id="kpi-grid"></div>
+
+  <div class="section-title">Full Driver Table</div>
+  <div class="chart-card">
+    <div class="driver-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Driver</th>
+            <th>Mentions</th>
+            <th>Avg Score</th>
+            <th>Sentiment Split</th>
+            <th>Positive</th>
+            <th>Neutral</th>
+            <th>Negative</th>
+          </tr>
+        </thead>
+        <tbody id="driver-table"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+const RAW_DATA = [
+  {race:"Canada",driver:"Antonelli",mentions:2161,avg:0.198,pos:1117,neu:595,neg:449},
+  {race:"Canada",driver:"Russell",mentions:1369,avg:0.123,pos:630,neu:337,neg:402},
+  {race:"Canada",driver:"Hamilton",mentions:1145,avg:0.262,pos:641,neu:322,neg:182},
+  {race:"Canada",driver:"Verstappen",mentions:223,avg:0.187,pos:103,neu:83,neg:37},
+  {race:"Canada",driver:"Alonso",mentions:145,avg:0.083,pos:48,neu:68,neg:29},
+  {race:"Canada",driver:"Norris",mentions:141,avg:0.173,pos:73,neu:34,neg:34},
+  {race:"Canada",driver:"Leclerc",mentions:120,avg:0.122,pos:51,neu:44,neg:25},
+  {race:"Canada",driver:"Colapinto",mentions:102,avg:0.143,pos:34,neu:53,neg:15},
+  {race:"Canada",driver:"Piastri",mentions:101,avg:0.097,pos:43,neu:29,neg:29},
+  {race:"Canada",driver:"Perez",mentions:97,avg:0.041,pos:29,neu:45,neg:23},
+  {race:"Canada",driver:"Stroll",mentions:92,avg:0.215,pos:51,neu:22,neg:19},
+  {race:"Canada",driver:"Lawson",mentions:79,avg:0.118,pos:32,neu:27,neg:20},
+  {race:"Canada",driver:"Albon",mentions:74,avg:-0.127,pos:17,neu:20,neg:37},
+  {race:"Canada",driver:"Hadjar",mentions:73,avg:0.133,pos:33,neu:23,neg:17},
+  {race:"Canada",driver:"Lindblad",mentions:37,avg:0.339,pos:22,neu:10,neg:5},
+  {race:"Canada",driver:"Hulkenberg",mentions:21,avg:0.026,pos:6,neu:10,neg:5},
+  {race:"Canada",driver:"Ocon",mentions:17,avg:-0.061,pos:4,neu:6,neg:7},
+  {race:"Canada",driver:"Sainz",mentions:15,avg:0.202,pos:7,neu:6,neg:2},
+  {race:"Canada",driver:"Bottas",mentions:13,avg:-0.023,pos:5,neu:5,neg:3},
+  {race:"Canada",driver:"Gasly",mentions:13,avg:0.112,pos:7,neu:3,neg:3},
+  {race:"Canada",driver:"Bortoleto",mentions:10,avg:0.102,pos:2,neu:7,neg:1},
+  {race:"Canada",driver:"Bearman",mentions:7,avg:0.445,pos:5,neu:1,neg:1},
+  {race:"Miami",driver:"Antonelli",mentions:915,avg:0.185,pos:468,neu:232,neg:215},
+  {race:"Miami",driver:"Hamilton",mentions:570,avg:0.168,pos:285,neu:133,neg:152},
+  {race:"Miami",driver:"Leclerc",mentions:379,avg:0.031,pos:134,neu:122,neg:123},
+  {race:"Miami",driver:"Verstappen",mentions:326,avg:0.143,pos:138,neu:112,neg:76},
+  {race:"Miami",driver:"Russell",mentions:301,avg:0.159,pos:143,neu:86,neg:72},
+  {race:"Miami",driver:"Norris",mentions:257,avg:0.210,pos:130,neu:83,neg:44},
+  {race:"Miami",driver:"Colapinto",mentions:172,avg:0.137,pos:63,neu:81,neg:28},
+  {race:"Miami",driver:"Stroll",mentions:160,avg:0.051,pos:50,neu:71,neg:39},
+  {race:"Miami",driver:"Lawson",mentions:100,avg:-0.007,pos:28,neu:39,neg:33},
+  {race:"Miami",driver:"Alonso",mentions:95,avg:0.036,pos:31,neu:34,neg:30},
+  {race:"Miami",driver:"Piastri",mentions:92,avg:0.136,pos:42,neu:25,neg:25},
+  {race:"Miami",driver:"Gasly",mentions:87,avg:-0.059,pos:26,neu:26,neg:35},
+  {race:"Miami",driver:"Hadjar",mentions:72,avg:-0.050,pos:20,neu:23,neg:29},
+  {race:"Miami",driver:"Perez",mentions:28,avg:0.117,pos:10,neu:12,neg:6},
+  {race:"Miami",driver:"Albon",mentions:27,avg:0.010,pos:12,neu:5,neg:10},
+  {race:"Miami",driver:"Hulkenberg",mentions:20,avg:-0.046,pos:4,neu:11,neg:5},
+  {race:"Miami",driver:"Bortoleto",mentions:19,avg:-0.046,pos:6,neu:6,neg:7},
+  {race:"Miami",driver:"Sainz",mentions:15,avg:0.146,pos:7,neu:3,neg:5},
+  {race:"Miami",driver:"Bottas",mentions:10,avg:0.004,pos:3,neu:3,neg:4},
+  {race:"Miami",driver:"Bearman",mentions:6,avg:0.203,pos:3,neu:2,neg:1},
+  {race:"Miami",driver:"Lindblad",mentions:6,avg:-0.016,pos:2,neu:2,neg:2},
+  {race:"Miami",driver:"Ocon",mentions:6,avg:0.145,pos:2,neu:3,neg:1},
+];
+
+let currentFilter = 'all';
+
+function getFiltered() {
+  return currentFilter === 'all' ? RAW_DATA : RAW_DATA.filter(d => d.race === currentFilter);
+}
+
+function aggregated() {
+  const map = {};
+  getFiltered().forEach(d => {
+    if (!map[d.driver]) map[d.driver] = {driver:d.driver,mentions:0,posW:0,pos:0,neu:0,neg:0};
+    map[d.driver].mentions += d.mentions;
+    map[d.driver].posW += d.avg * d.mentions;
+    map[d.driver].pos += d.pos;
+    map[d.driver].neu += d.neu;
+    map[d.driver].neg += d.neg;
+  });
+  return Object.values(map).map(d => ({...d, avg: d.posW/d.mentions})).sort((a,b) => b.mentions-a.mentions);
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach((btn,i) => {
+    btn.classList.toggle('active', ['all','Canada','Miami'][i] === f);
+  });
+  render();
+}
+
+function render() {
+  const data = aggregated();
+  renderKPIs(data);
+  renderTable(data);
+}
+
+function renderKPIs(data) {
+  const total = data.reduce((s,d)=>s+d.mentions,0);
+  const totalPos = data.reduce((s,d)=>s+d.pos,0);
+  const totalNeu = data.reduce((s,d)=>s+d.neu,0);
+  const totalNeg = data.reduce((s,d)=>s+d.neg,0);
+  const avgOverall = data.reduce((s,d)=>s+d.avg*d.mentions,0)/total;
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Total Comments</div><div class="kpi-value accent">${total.toLocaleString()}</div><div class="kpi-sub">${currentFilter==='all'?'both races':currentFilter+' GP'}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Positive</div><div class="kpi-value positive">${((totalPos/total)*100).toFixed(1)}%</div><div class="kpi-sub">${totalPos.toLocaleString()} comments</div></div>
+    <div class="kpi-card"><div class="kpi-label">Neutral</div><div class="kpi-value neutral">${((totalNeu/total)*100).toFixed(1)}%</div><div class="kpi-sub">${totalNeu.toLocaleString()} comments</div></div>
+    <div class="kpi-card"><div class="kpi-label">Negative</div><div class="kpi-value negative">${((totalNeg/total)*100).toFixed(1)}%</div><div class="kpi-sub">${totalNeg.toLocaleString()} comments</div></div>
+    <div class="kpi-card"><div class="kpi-label">Most Mentioned</div><div class="kpi-value" style="font-size:1.4rem">${data[0].driver}</div><div class="kpi-sub">${data[0].mentions.toLocaleString()} mentions</div></div>
+    <div class="kpi-card"><div class="kpi-label">Avg Sentiment</div><div class="kpi-value ${avgOverall>0.05?'positive':avgOverall<-0.05?'negative':'neutral'}">${avgOverall.toFixed(3)}</div><div class="kpi-sub">compound score</div></div>
+  `;
+}
+
+function renderTable(data) {
+  document.getElementById('driver-table').innerHTML = data.map((d,i) => {
+    const total = d.pos+d.neu+d.neg;
+    const pct = x => total ? ((x/total)*100).toFixed(0) : 0;
+    const sc = d.avg>0.05?'pos':d.avg<-0.05?'neg':'neu';
+    return `<tr>
+      <td style="color:var(--text-faint);font-size:0.8rem">${i+1}</td>
+      <td class="driver-name">${d.driver}</td>
+      <td style="font-variant-numeric:tabular-nums;font-weight:600">${d.mentions.toLocaleString()}</td>
+      <td><span class="score-pill ${sc}">${d.avg>0?'+':''}${d.avg.toFixed(3)}</span></td>
+      <td><div class="sentiment-bar-wrap"><div class="sentiment-bar"><div class="bar-pos" style="width:${pct(d.pos)}%"></div><div class="bar-neu" style="width:${pct(d.neu)}%"></div><div class="bar-neg" style="width:${pct(d.neg)}%"></div></div></div></td>
+      <td style="color:#00c853;font-size:0.82rem">${d.pos.toLocaleString()}</td>
+      <td style="color:#ffb300;font-size:0.82rem">${d.neu.toLocaleString()}</td>
+      <td style="color:#e8002d;font-size:0.82rem">${d.neg.toLocaleString()}</td>
+    </tr>`;
+  }).join('');
+}
+
+render();
+</script>
+</body>
+</html>
